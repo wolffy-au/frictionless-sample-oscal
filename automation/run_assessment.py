@@ -41,6 +41,8 @@ SYSTEMS = {
 
 def find_tool(env: str, candidates: list[Path], name: str) -> str:
     for c in [Path(os.environ[env])] if env in os.environ else []:
+        if not c.is_file():
+            raise SystemExit(f"${env}={c} is not a file")
         return str(c)
     for c in candidates:
         if c.is_file():
@@ -53,7 +55,7 @@ def find_tool(env: str, candidates: list[Path], name: str) -> str:
 
 def run(*args: str) -> str:
     print(">", " ".join(Path(a).name if i == 0 else a for i, a in enumerate(args)))
-    return subprocess.run(args, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(args, check=True, capture_output=True, text=True, shell=False).stdout
 
 
 def now() -> str:
