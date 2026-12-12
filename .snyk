@@ -1,7 +1,8 @@
-# Snyk policy for this submodule (`snyk code test`). Snyk Code supports only path excludes
-# here (per-finding ignores live in the Snyk UI), so keep each entry to one exact file and
-# say why.
-version: v1.25.0
+# Snyk policy for this submodule. `code:` excludes are for `snyk code test` (Snyk Code
+# supports only path excludes here; per-finding ignores live in the Snyk UI); `ignore:`
+# below is for `snyk test` (open-source deps), by finding ID with an expiry so each is
+# revisited rather than forgotten.
+version: v1.25.1
 exclude:
   code:
     # Command Injection (MEDIUM), run_assessment.py lines 58/103: $OPA/$BICEP env vars flow
@@ -16,3 +17,35 @@ exclude:
     # --root exclusion in the root repo's .snyk.
     - automation/azure_arm_inventory.py
     - automation/oscal2policy.py
+ignore:
+  SNYK-PYTHON-ORJSON-24169316:
+    - '*':
+        reason: >-
+          Reviewed 2026-12-12: orjson 3.13.0 (latest; no fix released) OOB write in
+          NumpyF64Array::write only triggers serializing NumPy float64 arrays via
+          orjson.dumps(). orjson reaches us only transitively via compliance-trestle;
+          this project never calls orjson directly and doesn't serialize NumPy arrays.
+          Re-review in a month for a released fix.
+        expires: 2027-01-12T00:00:00.000Z
+        created: 2026-12-12T00:00:00.000Z
+  SNYK-PYTHON-ORJSON-24223713:
+    - '*':
+        reason: >-
+          Reviewed 2026-12-12: orjson 3.13.0 (latest; no fix released) heap overflow needs
+          orjson.dumps() on a mixed string/number list or tuple. orjson reaches us only
+          transitively via compliance-trestle, which we use for Trestle Markdown <-> OSCAL
+          round-tripping, not arbitrary mixed-type dumps(); this project never calls orjson
+          directly. Re-review in a month for a released fix.
+        expires: 2027-01-12T00:00:00.000Z
+        created: 2026-12-12T00:00:00.000Z
+  SNYK-PYTHON-PYYAML-23352466:
+    - '*':
+        reason: >-
+          Reviewed 2026-12-12: pyyaml 6.0.4 (latest; fix committed upstream but not yet
+          released) construct_yaml_int complexity issue needs a crafted sexagesimal-looking
+          scalar in parsed YAML. pyyaml reaches us only transitively via compliance-trestle's
+          python-frontmatter dependency, parsing this repo's own trusted OSCAL/Trestle YAML,
+          not attacker-supplied documents. Re-review in a month for a released fix.
+        expires: 2027-01-12T00:00:00.000Z
+        created: 2026-12-12T00:00:00.000Z
+patch: {}
