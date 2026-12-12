@@ -1,0 +1,18 @@
+# Snyk policy for this submodule (`snyk code test`). Snyk Code supports only path excludes
+# here (per-finding ignores live in the Snyk UI), so keep each entry to one exact file and
+# say why.
+version: v1.25.0
+exclude:
+  code:
+    # Command Injection (MEDIUM), run_assessment.py lines 58/103: $OPA/$BICEP env vars flow
+    # into subprocess.run. shell is explicitly False and args is always a list, so no shell
+    # metacharacter injection is possible (see commit 10c136f, which also added an is_file()
+    # check on the env-var path). These are local dev tool locations the developer sets
+    # themselves, same class as the CLI-argument findings below.
+    - automation/run_assessment.py
+    # Path Traversal (LOW), azure_arm_inventory.py:158 and oscal2policy.py:106-109: argv
+    # paths flow into Path/shutil. Both are CLI tools (`python automation/<tool>.py <args>`)
+    # whose only input is the developer's own command line, same class as the wiki-librarian
+    # --root exclusion in the root repo's .snyk.
+    - automation/azure_arm_inventory.py
+    - automation/oscal2policy.py
